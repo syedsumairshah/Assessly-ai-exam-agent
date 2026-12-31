@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assessly</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <p class="brand">Assessly</p>
+    <nav aria-label="Exam steps">
+      <ol class="steps">
+        <li><button data-go="1"><span>1</span>Course file</button></li>
+        <li><button data-go="2"><span>2</span>Outcomes</button></li>
+        <li><button data-go="3"><span>3</span>Marks plan</button></li>
+        <li><button data-go="4"><span>4</span>Questions</button></li>
+        <li><button data-go="5"><span>5</span>Download</button></li>
+      </ol>
+    </nav>
+  </header>
+
+  <main class="desk" id="desk">
+    <div class="work">
+      <p class="notice" id="key-notice" hidden>The AI is not connected. Add <b>GROQ_API_KEY</b> to the <b>.env</b> file and restart the app.</p>
+
+      <section data-step="1">
+        <h1>Upload your course file</h1>
+        <p class="lead">Use the course outline or your lecture notes. The questions will come from this file.</p>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".pdf,.docx,.pptx,.txt">
+          <b id="drop-title">Choose a file or drop it here</b>
+          <span id="drop-info">PDF, Word, PowerPoint or TXT, up to 25 MB</span>
+        </label>
+        <h2>Old papers (optional)</h2>
+        <p class="lead small">The agent will avoid questions that are already in these.</p>
+        <ul class="list" id="old-papers"></ul>
+        <label class="quiet pick"><input type="file" id="old-file" accept=".pdf,.docx,.pptx,.txt">Add an old paper</label>
+        <p class="error" id="error-1" role="alert"></p>
+        <button class="primary" id="find" disabled>Find learning outcomes</button>
+        <div id="earlier" hidden><h2>Earlier exams</h2><ul class="list" data-history></ul></div>
+      </section>
+
+      <section data-step="2" hidden>
+        <h1>Check the learning outcomes</h1>
+        <p class="lead">Every question will be linked to one of these. Correct the wording and choose a Bloom's level.</p>
+        <p class="notice" id="clo-notice" hidden></p>
+        <ul class="clos" id="clos"></ul>
+        <button class="quiet" id="add-clo">Add an outcome</button>
+        <p class="error" id="error-2" role="alert"></p>
+        <button class="primary" id="approve">Approve outcomes</button>
+      </section>
+
+      <section data-step="3" hidden>
+        <h1>Plan the marks</h1>
+        <p class="lead">Change the numbers and watch the paper update.</p>
+        <form id="plan">
+          <label class="wide">Exam title<input id="title" maxlength="100" value="Mid-Semester Examination"></label>
+          <label>Total marks<input id="total" type="number" min="1" max="500" value="50"></label>
+          <label>MCQs<input id="mcq" type="number" min="0" max="100" value="10"></label>
+          <label>Short questions<input id="short" type="number" min="0" max="50" value="5"></label>
+          <label>Long questions<input id="long" type="number" min="0" max="20" value="2"></label>
+        </form>
+        <div id="split"></div>
+        <p class="notice" id="writing" hidden>The agent writes the questions, checks them and rewrites any with mistakes. On the free Groq plan this can take a few minutes.</p>
+        <p class="error" id="error-3" role="alert"></p>
+        <button class="primary" id="write" disabled>Write the questions</button>
+      </section>
+
+      <section data-step="4" hidden>
+        <h1>Review the questions</h1>
+        <p class="lead">Read each question and its answer. The AI can be wrong, so edit anything that needs it.</p>
+        <div id="checks"></div>
+        <div id="log"></div>
+        <p class="error" id="error-4" role="alert"></p>
+        <button class="primary" id="finish">Go to download</button>
+        <button class="quiet" id="rewrite">Write all questions again</button>
+      </section>
+
+      <section data-step="5" hidden>
+        <h1>Download the exam</h1>
+        <h2>Student paper</h2>
+        <p class="lead small">Questions and marks only, ready to print.</p>
+        <div class="downloads">
+          <a class="primary" href="/download/student/docx">Word</a>
+          <a class="primary" href="/download/student/pdf">PDF</a>
+        </div>
+        <h2>Teacher copy</h2>
+        <p class="lead small">The same paper with the answer key, rubrics and CLOs.</p>
+        <div class="downloads">
+          <a class="secondary" href="/download/teacher/docx">Word</a>
+          <a class="secondary" href="/download/teacher/pdf">PDF</a>
+        </div>
+        <h2>Earlier exams</h2>
+        <ul class="list" data-history></ul>
+        <p class="error" id="error-5" role="alert"></p>
+      </section>
+    </div>
+
+    <article class="paper" id="paper" aria-label="Exam paper"></article>
+  </main>
+
+  <p class="toast" id="toast" role="status"></p>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
